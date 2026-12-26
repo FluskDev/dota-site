@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение профиля - Dota 2 Профили{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1>Подтверждение профиля</h1>
+  <p>Вставьте этот код в описание профиля Steam (Summary):</p>
+  <p class="code-box">{{ started.code }}</p>
+  <p class="muted">
+    SteamID64: {{ started.steam_id }}<br>
+    Код действует до {{ started.expires_at }} UTC.
+  </p>
+  <ol class="steps">
+    <li>Откройте свой профиль Steam и нажмите "Редактировать профиль".</li>
+    <li>Вставьте код в поле "О себе" (Summary) и сохраните.</li>
+    <li>Профиль должен быть открытым.</li>
+  </ol>
+  <form method="post" action="{{ url_for('login_confirm') }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <input type="hidden" name="code" value="{{ started.code }}">
+    <button type="submit" class="btn btn-primary">Я вставил код, подтвердить</button>
+  </form>
+  <a class="btn btn-link" href="{{ url_for('login_page') }}">Начать заново</a>
+</section>
+{% endblock %}

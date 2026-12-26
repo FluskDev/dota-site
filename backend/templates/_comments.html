@@ -1,0 +1,11 @@
+<ul class="comments">
+  {% for comment in comments %}
+    <li class="comment">
+      <div class="comment-head">
+        <a href="{{ url_for('profile_page', steam_id=comment.author_steam_id) }}">{{ comment.author_name or comment.author_steam_id }}</a>
+        <time class="muted">{{ comment.created_at }}</time>
+      </div>
+      <p class="comment-text">{{ comment.text }}</p>
+    </li>
+  {% endfor %}
+</ul>

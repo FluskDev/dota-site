@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Вход - Dota 2 Профили{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1>Вход в личный кабинет</h1>
+  <p class="muted">Введите ссылку на профиль Steam. Мы выдадим код, который нужно временно вставить в описание профиля.</p>
+  <form method="post" action="{{ url_for('login_start') }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="link">Ссылка на профиль Steam</label>
+    <input id="link" name="link" type="url" placeholder="https://steamcommunity.com/profiles/7656119..." value="{{ link }}" required>
+    <button type="submit" class="btn btn-primary">Получить код</button>
+  </form>
+</section>
+{% endblock %}

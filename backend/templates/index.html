@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero card">
+  <div>
+    <h1>Профили игроков Dota 2</h1>
+    <p class="muted">Смотреть профили можно без входа. Оценивать и комментировать - после входа через Steam.</p>
+  </div>
+  {% if current_user %}
+    <a class="btn btn-primary" href="{{ url_for('cabinet') }}">Личный кабинет</a>
+  {% else %}
+    <a class="btn btn-primary" href="{{ url_for('login_page') }}">Войти через Steam</a>
+  {% endif %}
+</section>
+
+<form method="get" action="{{ url_for('index') }}" class="search-form" role="search">
+  <label class="sr-only" for="q">Поиск по нику, SteamID64 или ссылке Steam</label>
+  <input id="q" name="q" type="search" value="{{ query }}" placeholder="Ник, SteamID64 или ссылка на профиль Steam" autocomplete="off">
+  <button type="submit" class="btn btn-primary">Найти</button>
+  {% if query %}
+    <a class="btn btn-link" href="{{ url_for('index') }}">Сбросить</a>
+  {% endif %}
+</form>
+
+{% if profiles %}
+  <section class="search-section">
+    <h2>Профили на сайте</h2>
+    <div class="profile-grid">
+      {% for profile in profiles %}
+        <a class="card profile-tile profile-tile-link" href="{{ url_for('profile_page', steam_id=profile.steam_id) }}">
+          {% if profile.avatar_url %}
+            <img class="avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+          {% endif %}
+          <div class="profile-tile-body">
+            <span class="profile-link">{{ profile.name }}</span>
+            <span class="muted rank-inline">
+              {% if profile.rank_icon_url %}
+                <img class="rank-icon rank-icon-sm" src="{{ profile.rank_icon_url }}" alt="">
+              {% endif %}
+              Ранг Dota: {{ profile.rank_label }}
+            </span>
+          </div>
+          <span class="rating-value {{ 'positive' if profile.politeness_rating > 0 else 'negative' if profile.politeness_rating < 0 else '' }}">{{ profile.politeness_rating|signed }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% if steam_results %}
+  <section class="search-section">
+    <h2>Найдено в Steam</h2>
+    <p class="muted">Нажмите на профиль - он откроется на сайте, где его можно оценить и прокомментировать.</p>
+    <div class="profile-grid">
+      {% for result in steam_results %}
+        {% if result.steam_id %}
+          {% set result_href = url_for('profile_page', steam_id=result.steam_id) %}
+        {% elif result.custom_url %}
+          {% set result_href = url_for('steam_profile_open', vanity=result.custom_url) %}
+        {% else %}
+          {% set result_href = none %}
+        {% endif %}
+        {% if result_href %}
+          <a class="card profile-tile profile-tile-link" href="{{ result_href }}">
+        {% else %}
+          <article class="card profile-tile">
+        {% endif %}
+          {% if result.avatar_url %}
+            <img class="avatar" src="{{ result.avatar_url }}" alt="{{ result.name }}">
+          {% endif %}
+          <div class="profile-tile-body">
+            <span class="profile-link">{{ result.name }}</span>
+          </div>
+        {% if result_href %}
+          </a>
+        {% else %}
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% if not profiles and not steam_results %}
+  <section class="card">
+    {% if query %}
+      <p class="muted">По запросу "{{ query }}" ничего не найдено.</p>
+    {% else %}
+      <p class="muted">Пока нет верифицированных профилей.</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

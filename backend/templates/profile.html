@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.name }} - Dota 2 Профили{% endblock %}
+{% block content %}
+<section class="card profile-card">
+  <div class="profile-summary">
+    {% if profile.avatar_url %}
+      <img class="avatar avatar-lg" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+    {% endif %}
+    <div>
+      <h1>{{ profile.name }}</h1>
+      <p class="muted">SteamID64: {{ profile.steam_id }}</p>
+    </div>
+    <div class="rating-box">
+      <span class="rating-label">Рейтинг вежливости</span>
+      <span class="rating-value rating-lg {{ 'positive' if profile.politeness_rating > 0 else 'negative' if profile.politeness_rating < 0 else '' }}">{{ profile.politeness_rating|signed }}</span>
+      <span class="muted">диапазон {{ min_rating }}..{{ max_rating }}</span>
+    </div>
+  </div>
+  <dl class="stats">
+    <div>
+      <dt>Ранг Dota</dt>
+      <dd class="rank-display">
+        {% if profile.rank_icon_url %}
+          <img class="rank-icon" src="{{ profile.rank_icon_url }}" alt="">
+        {% endif %}
+        <span>{{ profile.rank_label }}</span>
+      </dd>
+    </div>
+  </dl>
+  {% if not profile.verified %}
+    <p class="muted">
+      Профиль создан по данным Steam и ещё не подтверждён владельцем.
+      Если это вы, <a href="{{ url_for('login_page', next=url_for('profile_page', steam_id=profile.steam_id)) }}">войдите через Steam</a>, чтобы подтвердить его.
+    </p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Оценка профиля</h2>
+  {% if current_user %}
+    {% if author_rating is not none %}
+      <p>Ваша оценка: <strong>{{ author_rating|signed }}</strong></p>
+      <p class="muted">Чтобы поставить другую оценку, сначала снимите текущую.</p>
+      <form method="post" action="{{ url_for('profile_rate_action', steam_id=profile.steam_id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" name="action" value="remove">Снять оценку</button>
+      </form>
+    {% else %}
+      <p class="muted">Оценка меняет рейтинг на +1 или -1. Оставить можно только одну оценку.</p>
+      <div class="rating-actions">
+        <form method="post" action="{{ url_for('profile_rate_action', steam_id=profile.steam_id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-positive" name="action" value="up">+1</button>
+        </form>
+        <form method="post" action="{{ url_for('profile_rate_action', steam_id=profile.steam_id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-negative" name="action" value="down">-1</button>
+        </form>
+      </div>
+    {% endif %}
+  {% else %}
+    <p>Чтобы оставить оценку, <a href="{{ url_for('login_page', next=url_for('profile_page', steam_id=profile.steam_id)) }}">войдите</a>.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Комментарии ({{ comments|length }})</h2>
+  {% if current_user %}
+    <form method="post" action="{{ url_for('profile_comment_create', steam_id=profile.steam_id) }}" class="form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="text">Комментарий</label>
+      <textarea id="text" name="text" rows="3" maxlength="1000" required></textarea>
+      <button type="submit" class="btn btn-primary">Отправить</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('login_page', next=url_for('profile_page', steam_id=profile.steam_id)) }}">Войдите</a>, чтобы оставить комментарий.</p>
+  {% endif %}
+  {% if comments %}
+    {% include "_comments.html" %}
+  {% else %}
+    <p class="muted">Комментариев пока нет.</p>
+  {% endif %}
+</section>
+{% endblock %}
